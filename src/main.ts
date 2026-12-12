@@ -22,7 +22,7 @@ const hint=document.querySelector('footer')!
 let audio:RainSound|undefined
 let audible=true
 const waterDefaults={waves:25,speed:100,spacing:100,damping:46,moon:88}
-const defaults={...waterDefaults,height:3.1,rate:29,randomness:65,spread:100,brightness:81,volume:46}
+const defaults={...waterDefaults,height:3.1,rate:10,randomness:65,spread:100,brightness:81,volume:46}
 const settings={...defaults}
 type Key=keyof typeof settings
 const sliders=new Map<Key,HTMLInputElement>()
