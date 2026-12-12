@@ -22,7 +22,7 @@ const hint=document.querySelector('footer')!
 let audio:RainSound|undefined
 let audible=true
 const waterDefaults={waves:25,speed:100,spacing:100,damping:46,moon:88}
-const defaults={...waterDefaults,height:3.1,rate:29,spread:100,brightness:81,volume:46}
+const defaults={...waterDefaults,height:3.1,rate:29,randomness:65,spread:100,brightness:81,volume:46}
 const settings={...defaults}
 type Key=keyof typeof settings
 const sliders=new Map<Key,HTMLInputElement>()
@@ -59,6 +59,7 @@ control('moon','Moonlight',0,150)
 control('volume','Volume',0,100)
 control('height','Altitude',.9,6.5,.1)
 control('rate','Rainfall',3,70)
+control('randomness','Timing randomness',0,100)
 control('spread','Splash size',40,175)
 control('brightness','Rainbow glow',0,160)
 
@@ -141,7 +142,12 @@ origin.copy(target)
 window.addEventListener('resize',resize)
 let pointer:number|null=null
 let held=false
-let budget=0
+let untilDrop=0
+function dropInterval() {
+  // Both fixed and exponential gaps average one drop interval.
+  const randomGap=-Math.log(Math.max(Number.EPSILON,Math.random()))
+  return MathUtils.lerp(1,randomGap,settings.randomness/100)
+}
 function move(e:PointerEvent) {
   if(!e.isPrimary)return
   cursor.x=2*e.clientX/canvas.clientWidth-1
@@ -153,7 +159,7 @@ function start() {
   hint.style.opacity='0'
   rain.release(origin,time)
   lastDrop=time
-  budget=0
+  untilDrop=dropInterval()
 }
 canvas.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary)return
@@ -168,11 +174,11 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
 let wheel=0
 canvas.addEventListener('wheel',e=>{
   e.preventDefault()
-  wheel-=e.deltaY*(e.deltaMode===0?.004:.11)
-  const steps=Math.trunc(wheel*10)
+  wheel-=e.deltaY*(e.deltaMode===WheelEvent.DOM_DELTA_PIXEL?.04:1)
+  const steps=Math.trunc(wheel)
   if(steps) {
-    set('height',settings.height+steps/10)
-    wheel-=steps/10
+    set('rate',settings.rate+steps)
+    wheel-=steps
   }
 },{passive:false})
 window.addEventListener('keydown',e=>{
@@ -197,7 +203,7 @@ window.addEventListener('keydown',e=>{
   cursor.y=clamp(cursor.y,-1,1)
 })
 window.addEventListener('keyup',e=>{if(e.key===' ')held=false})
-function release() {pointer=null;held=false;budget=0}
+function release() {pointer=null;held=false}
 window.addEventListener('blur',release)
 document.addEventListener('visibilitychange',()=>{
   release()
@@ -222,10 +228,10 @@ function frame(ms:number) {
   time+=dt
   origin.lerp(target,1-Math.exp(-dt*13))
   if(pointer!==null||held) {
-    budget+=settings.rate*dt
-    while(budget>=1){
-      budget--
-      rain.release(origin,time-budget/settings.rate)
+    untilDrop-=settings.rate*dt
+    while(untilDrop<=0){
+      rain.release(origin,time+untilDrop/settings.rate)
+      untilDrop+=dropInterval()
       lastDrop=time
     }
   }
