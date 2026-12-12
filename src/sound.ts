@@ -173,7 +173,9 @@ export class RainSound {
       gain.gain.setTargetAtTime(0, when + .052, .92 / density)
     } else {
       const rain = type === 'Rain' || type === 'Downpour'
-      const depth = type === 'Downpour' ? 1 : Math.min(1, previous / 11)
+      // Steady rain keeps about 6 recent impacts at 35 drops/s and 12 at 70,
+      // so the rush only joins in across the heavier half of the range.
+      const depth = type === 'Downpour' ? 1 : Math.min(1, Math.max(0, previous - 5.5) / 6.5)
       const strength = energy * (.7 + .45 * Math.random())
       voice.buffer = pick(type === 'Splash' ? this.splashes : this.drops)
       voice.playbackRate.value = .87 + Math.random() * .29
