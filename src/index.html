@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03091a">
+<title>Prism · Moonlit rain</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; overflow:hidden; background:#03091a; color:#e3f2ff; font:14px/1.45 'Avenir Next', system-ui, sans-serif; user-select:none; color-scheme:dark }
+canvas { display:block; width:100vw; height:100dvh; touch-action:none; cursor:crosshair; outline:none }
+aside { position:fixed; right:max(20px,env(safe-area-inset-right)); top:max(20px,env(safe-area-inset-top)); display:grid; justify-items:end; gap:12px }
+nav { display:flex; gap:8px }
+button { font:inherit; border:0; color:inherit; cursor:pointer; background:none }
+nav button,section { background:rgba(6,19,36,.67); border:1px solid #bcdeff29; backdrop-filter:blur(22px); box-shadow:0 6px 30px #0002 }
+nav button { width:42px; height:42px; border-radius:50%; display:grid; place-items:center }
+button:hover, button[aria-expanded=true] { color:white; background-color:#34557588 }
+:focus-visible { outline:2px solid #bce3ff; outline-offset:4px }
+svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
+[aria-pressed=true] .mute,[aria-pressed=false] .play { display:none }
+section { width:min(284px,100vw - 40px); padding:17px 20px 20px; border-radius:19px; max-height:calc(100dvh - 112px); overflow:auto }
+header,label { display:flex; align-items:center; justify-content:space-between }
+h1 { font-size:17px; font-weight:550; letter-spacing:.01em; margin:0 }
+#reset { color:#bcd7ee; font-size:13px; padding:4px 8px; border-radius:8px }
+details { margin-top:13px; border-top:1px solid #bcdeff21; padding-top:12px }
+summary { cursor:pointer; font-weight:550; color:#cce7ff }
+summary::marker { font-size:11px }
+label { margin-top:10px }
+select { font:inherit; color:inherit; background:#142c43; border:1px solid #bcdeff30; border-radius:8px; padding:5px 9px; cursor:pointer }
+kbd { margin-left:6px; padding:0 4px; font:11px system-ui; color:#aecde8; border:1px solid #bcdeff42; border-radius:4px }
+@media(pointer:coarse) { kbd { display:none } }
+output { color:#aecde8; font-size:12px; font-variant-numeric:tabular-nums }
+input { width:100%; margin:2px 0 0; height:20px; display:block; appearance:none; cursor:pointer; background:linear-gradient(to right,#b2d9f6 var(--position),#bddcff30 var(--position)) no-repeat center / 100% 3px }
+input::-webkit-slider-thumb { appearance:none; width:13px; height:13px; border-radius:50%; background:#d5edff; box-shadow:0 1px 5px #0004 }
+input::-moz-range-thumb { width:13px; height:13px; border:0; border-radius:50%; background:#d5edff }
+footer { position:fixed; bottom:max(28px,env(safe-area-inset-bottom)); width:100%; display:flex; justify-content:center; align-items:center; gap:26px; pointer-events:none; color:#d5e7f7cf; text-shadow:0 1px 6px #03091a; transition:opacity 1.2s; font-size:13px; letter-spacing:.015em }
+footer span { display:inline-flex; gap:8px; align-items:center }
+footer svg { width:16px }
+footer .touch { display:none }
+@media(pointer:coarse) { footer .touch { display:inline } footer span { display:none } }
+@media(prefers-reduced-motion:reduce) { footer { transition:none } }
+</style>
+</head>
+<body>
+<canvas tabindex="0" aria-label="Move the cloud with the pointer or arrow keys. Scroll or use plus and minus to change height. Hold the left button or space to rain."></canvas>
+<aside>
+<nav aria-label="Playground">
+<button id="sound" aria-label="Sound" aria-pressed="true" title="Mute sound">
+<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="play" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="M16 9l6 6m0-6-6 6"/></svg>
+</button>
+<button id="toggle" aria-expanded="false" aria-controls="panel" aria-label="Settings" title="Settings">
+<svg viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+</button>
+</nav>
+<section id="panel" hidden aria-label="Settings">
+<header><h1>Moonlit rain</h1><button id="reset">Reset</button></header>
+<details id="water" open>
+<summary>Water</summary>
+<label>Ripple resolution<select id="resolution"></select></label>
+</details>
+<details id="rain" open>
+<summary>Rain</summary>
+<label for="timbre"><span>Sound<kbd aria-hidden="true" title="Press S to cycle sounds">S</kbd></span>
+<select id="timbre" aria-keyshortcuts="S"></select></label>
+</details>
+</section>
+</aside>
+<footer>
+<span><svg viewBox="0 0 20 24"><rect x="3" y="2" width="14" height="20" rx="7"/><path d="M10 2v9H3"/><path fill="currentColor" d="M9 3q-5 1-5 7h5z"/></svg>Hold to rain</span>
+<span><svg viewBox="0 0 20 24"><rect x="3" y="2" width="14" height="20" rx="7"/><path stroke-width="2.6" d="M10 7v4"/></svg>Scroll for altitude</span>
+<span class="touch">Press and drag to rain</span>
+</footer>
+<script>/* bundle */</script>
+</body>
+</html>

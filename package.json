@@ -1,0 +1,16 @@
+{
+  "name": "prism-rain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit && oxlint src build.mjs"
+  },
+  "dependencies": { "three": "^0.180.0" },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "esbuild": "^0.27.3",
+    "oxlint": "^1.89.0",
+    "typescript": "^5.9.3"
+  }
+}

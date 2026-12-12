@@ -1,0 +1,5 @@
+node_modules/
+/Prism.html
+.env
+.env.*
+.DS_Store
